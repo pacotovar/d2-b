@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="D2-B">
+  <title>D2-B — Unités 7 &amp; 8</title>
+  <!-- Icône maison + avion — thème charbon chaud + corail -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231f1208'/%3E%3C!-- Maison --%3E%3Cpolygon points='50,70 90,32 130,70' fill='none' stroke='%23f97316' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='58' y='70' width='64' height='42' rx='2' fill='none' stroke='%23f97316' stroke-width='2.5'/%3E%3Crect x='80' y='84' width='20' height='28' rx='2' fill='%23f97316' opacity='.45'/%3E%3C!-- Avion --%3E%3Cpath d='M98 32 L148 55 L130 60 L120 82 L112 78 L120 58 L104 54 L100 65 L90 62 Z' fill='%23fed7aa' opacity='.85'/%3E%3Ctext x='90' y='136' font-size='34' font-weight='900' text-anchor='middle' font-family='sans-serif' fill='%23fed7aa'%3ED2-B%3C/text%3E%3Ctext x='90' y='162' font-size='14' text-anchor='middle' font-family='sans-serif' fill='rgba(255,255,255,0.4)'%3ELogement %26amp%3B Mission%3C/text%3E%3C/svg%3E">
+
+  <style>
+    :root {
+      --bg:      #1f1208;
+      --surface: #2d1a0a;
+      --card:    #3d2210;
+      --accent1: #f97316;
+      --accent2: #fed7aa;
+      --correct: #22c55e;
+      --wrong:   #f87171;
+      --text:    #fff7ed;
+      --muted:   #fb923c;
+      --border:  #5c2d0e;
+      --radius:  14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+
+    /* ── COVER ── */
+    .cover {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 32px 28px 48px;
+      text-align: center; z-index: 200; overflow-y: auto;
+    }
+    .cover.hidden { display: none; }
+    .cover-badge {
+      width: 110px; height: 110px; border-radius: 26px;
+      background: var(--card); border: 2px solid var(--border);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; margin-bottom: 6px; gap: 2px;
+    }
+    .cover-badge-code { font-size: 32px; font-weight: 900; color: var(--accent2); line-height: 1; }
+    .cover-badge-sub  { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .cover-byline { font-size: 11px; color: var(--muted); font-style: italic; margin-bottom: 18px; letter-spacing: 0.3px; }
+    .cover-title  { font-size: 26px; font-weight: 900; color: var(--text); margin-bottom: 5px; }
+    .cover-dossier { font-size: 12px; color: var(--accent1); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px; }
+    .cover-topics { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; width: 100%; max-width: 360px; margin-bottom: 24px; text-align: left; }
+    .cover-topics-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 10px; }
+    .cover-topic-item { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; line-height: 1.45; }
+    .cover-topic-item:last-child { border-bottom: none; }
+    .cover-topic-unit { background: var(--card); color: var(--accent2); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 10px; white-space: nowrap; margin-top: 2px; flex-shrink: 0; }
+    .cover-topic-text { color: var(--text); }
+    .cover-topic-text em { color: var(--muted); font-style: normal; font-size: 11.5px; }
+    .cover-stats { display: flex; gap: 12px; margin-bottom: 28px; }
+    .cover-stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; text-align: center; }
+    .cover-stat-num { font-size: 22px; font-weight: 900; color: var(--accent1); }
+    .cover-stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .btn-commencer { width: 100%; max-width: 360px; background: linear-gradient(135deg, var(--accent1), #c2410c); color: #1c0a02; border: none; padding: 18px; border-radius: var(--radius); font-size: 18px; font-weight: 800; cursor: pointer; }
+    .btn-commencer:active { opacity: 0.85; }
+
+    /* ── HEADER ── */
+    .header { background: var(--surface); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); flex-shrink: 0; position: sticky; top: 0; z-index: 50; }
+    .header-left { display: flex; flex-direction: column; gap: 2px; }
+    .header-title { font-size: 17px; font-weight: 800; color: var(--accent2); }
+    .header-sub   { font-size: 11px; color: var(--muted); }
+    .header-btns  { display: flex; gap: 8px; }
+    .btn-cover { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .btn-cover:active { opacity: 0.75; }
+    .btn-restart { background: var(--card); border: 1px solid var(--border); color: var(--accent1); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-restart:active { opacity: 0.75; }
+
+    /* ── TABS ── */
+    .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .tab-btn { flex: 1; padding: 11px 8px; background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+    .tab-pane { display: none; flex: 1; overflow-y: auto; flex-direction: column; }
+    .tab-pane.active { display: flex; }
+
+    /* ── QUIZ ── */
+    .quiz-wrap { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .progress-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .progress-track { background: var(--card); border-radius: 4px; height: 6px; overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { background: linear-gradient(90deg, var(--accent1), var(--accent2)); height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+    .topic-tag { display: inline-block; background: var(--card); border: 1px solid var(--border); color: var(--accent2); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 10px; border-radius: 20px; margin-bottom: 12px; }
+    .question-text { font-size: 20px; font-weight: 700; line-height: 1.4; margin-bottom: 7px; }
+    .question-tr   { font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 22px; }
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .opt-btn { background: var(--card); border: 2px solid var(--border); color: var(--text); padding: 15px 18px; border-radius: var(--radius); font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; width: 100%; }
+    .opt-btn:not(:disabled):active { transform: scale(0.98); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct { background: rgba(34,197,94,0.18); border-color: var(--correct); color: var(--correct); }
+    .opt-btn.wrong   { background: rgba(248,113,113,0.18); border-color: var(--wrong); color: var(--wrong); }
+    .opt-btn .key-hint { display: inline-block; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.13); border-radius: 4px; padding: 1px 6px; font-size: 11px; margin-right: 8px; color: var(--muted); font-weight: 700; }
+    .feedback { display: none; border-radius: var(--radius); padding: 13px 15px; margin-bottom: 14px; }
+    .feedback.correct { background: rgba(34,197,94,0.13); border: 1px solid var(--correct); }
+    .feedback.wrong   { background: rgba(248,113,113,0.13); border: 1px solid var(--wrong); }
+    .fb-head { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+    .feedback.correct .fb-head { color: var(--correct); }
+    .feedback.wrong   .fb-head { color: var(--wrong); }
+    .fb-body { font-size: 13px; line-height: 1.65; color: var(--text); opacity: 0.88; white-space: pre-wrap; }
+    .btn-next { display: none; width: 100%; background: var(--accent1); color: #1c0a02; border: none; padding: 15px; border-radius: var(--radius); font-size: 16px; font-weight: 700; cursor: pointer; margin-top: auto; }
+    .btn-next:active { opacity: 0.85; }
+
+    /* ── SCORE ── */
+    .score-screen { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; flex: 1; }
+    .score-ring { width: 148px; height: 148px; border-radius: 50%; border: 5px solid var(--accent2); display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 20px; }
+    .score-num { font-size: 52px; font-weight: 900; color: var(--accent2); line-height: 1; }
+    .score-den { font-size: 15px; color: var(--muted); margin-top: 2px; }
+    .score-pct { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .score-msg { font-size: 15px; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
+    .score-actions { display: flex; gap: 12px; width: 100%; max-width: 320px; }
+    .btn-score-cover { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 14px; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-new-session { flex: 2; background: var(--accent2); color: var(--bg); border: none; padding: 14px; border-radius: var(--radius); font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-new-session:active, .btn-score-cover:active { opacity: 0.85; }
+
+    /* ── GRAMMAR ── */
+    .grammar-wrap { padding: 16px 16px 40px; }
+    .g-section { margin-bottom: 28px; }
+    .g-title { font-size: 17px; font-weight: 800; color: var(--accent2); padding-bottom: 7px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+    .g-subtitle { font-size: 12px; color: var(--muted); font-style: italic; margin-bottom: 12px; }
+    .g-rule { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 9px; font-size: 13px; line-height: 1.65; }
+    .g-rule strong { color: var(--accent1); }
+    .g-rule em { color: var(--accent2); font-style: normal; font-weight: 600; }
+    .g-rule .ex { color: var(--muted); font-style: italic; font-size: 12px; display: block; margin-top: 4px; }
+    .g-alert { background: rgba(254,215,170,0.08); border: 1px solid rgba(254,215,170,0.35); border-radius: 10px; padding: 10px 13px; font-size: 13px; margin-top: 8px; color: var(--text); line-height: 1.5; }
+    .g-alert::before { content: "⚠️ "; }
+    table.conj { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+    table.conj th { background: var(--surface); color: var(--accent1); padding: 7px 10px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    table.conj td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    table.conj tr:last-child td { border-bottom: none; }
+    table.conj td:first-child { color: var(--muted); width: 22%; }
+    table.conj td.f { font-weight: 700; color: var(--accent2); }
+    table.conj td.e { color: var(--muted); font-style: italic; font-size: 12px; }
+    .kbd-hint { display: inline-block; background: rgba(249,115,22,0.08); border: 1px solid rgba(249,115,22,0.25); border-radius: 6px; padding: 6px 12px; font-size: 11.5px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<!-- ── COVER ── -->
+<div id="cover" class="cover">
+  <div class="cover-badge">
+    <svg width="60" height="52" viewBox="0 0 60 52">
+      <!-- maison -->
+      <polygon points="14,26 30,10 46,26" fill="none" stroke="#f97316" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="18" y="26" width="24" height="20" rx="2" fill="none" stroke="#f97316" stroke-width="1.8"/>
+      <rect x="26" y="32" width="8" height="14" rx="1" fill="#f97316" opacity=".45"/>
+      <!-- avion -->
+      <path d="M36 10 L54 20 L48 22 L44 32 L41 30 L45 20 L38 18 L37 24 L32 22 Z" fill="#fed7aa" opacity=".9"/>
+    </svg>
+    <div class="cover-badge-code">D2-B</div>
+    <div class="cover-badge-sub">Dossier 2</div>
+  </div>
+  <div class="cover-byline">App de Paco Tovar</div>
+
+  <div class="cover-title">Unités 7 &amp; 8</div>
+  <div class="cover-dossier">Objectif Diplomatie · A1/A2</div>
+
+  <div class="cover-topics">
+    <div class="cover-topics-title">Grammaire couverte</div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U7</span>
+      <span class="cover-topic-text">Conditionnel présent<br><em>je voudrais · il faudrait · ce serait…</em></span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U7</span>
+      <span class="cover-topic-text">Comparatif &amp; superlatif<br><em>plus… que · moins… que · le plus…</em></span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U7</span>
+      <span class="cover-topic-text">Pronoms possessifs · Place de l'adjectif<br><em>le mien · la tienne · les nôtres…</em></span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U7</span>
+      <span class="cover-topic-text">COD/COI + impératif · Adverbes en -ment<br><em>Dis-le-moi ! · rapidement · clairement</em></span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U8</span>
+      <span class="cover-topic-text">Imparfait vs passé composé<br><em>Il pleuvait quand elle est arrivée.</em></span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U8</span>
+      <span class="cover-topic-text">Interrogation indirecte · Gérondif<br><em>Dites-moi quand… / En travaillant…</em></span>
+    </div>
+    <div class="cover-topic-item">
+      <span class="cover-topic-unit">U8</span>
+      <span class="cover-topic-text">Indéfinis : quelqu'un, rien, chaque, aucun…<br><em>Pronoms et adjectifs indéfinis</em></span>
+    </div>
+  </div>
+
+  <div class="cover-stats">
+    <div class="cover-stat"><div class="cover-stat-num">66</div><div class="cover-stat-lbl">questions</div></div>
+    <div class="cover-stat"><div class="cover-stat-num">10</div><div class="cover-stat-lbl">par session</div></div>
+    <div class="cover-stat"><div class="cover-stat-num">∞</div><div class="cover-stat-lbl">aléatoires</div></div>
+  </div>
+
+  <button class="btn-commencer" onclick="commencer()">Commencer →</button>
+</div>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-title">D2-B · Unités 7 &amp; 8</div>
+    <div class="header-sub">Objectif Diplomatie — Dossier 2</div>
+  </div>
+  <div class="header-btns">
+    <button class="btn-cover" onclick="goToCover()" title="Retour à la portada">⌂</button>
+    <button class="btn-restart" onclick="restart()">↺ Recommencer</button>
+  </div>
+</header>
+
+<!-- ── TABS ── -->
+<nav class="tabs">
+  <button class="tab-btn active" id="tab-btn-quiz"    onclick="switchTab('quiz')">📝 Exercices</button>
+  <button class="tab-btn"        id="tab-btn-grammar" onclick="switchTab('grammar')">📖 Grammaire</button>
+</nav>
+
+<!-- ── QUIZ TAB ── -->
+<div id="pane-quiz" class="tab-pane active">
+  <div id="score-screen" class="score-screen">
+    <div class="score-ring">
+      <div class="score-num" id="sc-num">0</div>
+      <div class="score-den">/ 10</div>
+    </div>
+    <div class="score-pct" id="sc-pct"></div>
+    <div class="score-msg" id="sc-msg"></div>
+    <div class="score-actions">
+      <button class="btn-score-cover" onclick="goToCover()">⌂ Portada</button>
+      <button class="btn-new-session" onclick="restart()">↺ Nouvelle session</button>
+    </div>
+  </div>
+
+  <div id="quiz-screen" class="quiz-wrap">
+    <div>
+      <div class="progress-row">
+        <span id="prog-text">Question 1 / 10</span>
+        <span id="score-live">Score : 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="topic-tag" id="topic-tag">—</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="question-tr"   id="q-tr"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback">
+      <div class="fb-head" id="fb-head"></div>
+      <div class="fb-body" id="fb-body"></div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()"></button>
+  </div>
+</div>
+
+<!-- ── GRAMMAR TAB ── -->
+<div id="pane-grammar" class="tab-pane">
+  <div class="grammar-wrap">
+
+    <!-- 1. CONDITIONNEL -->
+    <div class="g-section">
+      <div class="g-title">1. Le conditionnel présent &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(el condicional)</span></div>
+      <div class="g-subtitle">Politesse · conseil · désir · hypothèse</div>
+      <div class="g-rule">
+        <strong>Formation</strong> — radical du futur + terminaisons de l'imparfait :<br>
+        <em>-ais · -ais · -ait · -ions · -iez · -aient</em>
+        <span class="ex">Parler → je parler<em>ais</em> · tu parlerais · il parlerait · nous parlerions…</span>
+      </div>
+      <div class="g-rule">
+        <strong>Radicaux irréguliers</strong> (mêmes qu'au futur) :<br>
+        être → <em>ser-</em> · avoir → <em>aur-</em> · aller → <em>ir-</em> · faire → <em>fer-</em><br>
+        pouvoir → <em>pourr-</em> · vouloir → <em>voudr-</em> · devoir → <em>devr-</em>
+        <span class="ex">Ce serait parfait. / Il faudrait confirmer. / Pourriez-vous m'aider ?</span>
+      </div>
+      <div class="g-rule">
+        <strong>Emplois diplomatiques</strong><br>
+        Politesse : <span class="ex">Je <em>voudrais</em> parler à Madame Torres. / <em>Pourriez</em>-vous me rappeler ?</span>
+        Conseil : <span class="ex">Vous <em>devriez</em> envoyer un email. / Il <em>vaudrait</em> mieux confirmer.</span>
+        Désir / hypothèse : <span class="ex">J'<em>aimerais</em> visiter Bruxelles. / Ce <em>serait</em> idéal.</span>
+      </div>
+    </div>
+
+    <!-- 2. COMPARATIF / SUPERLATIF -->
+    <div class="g-section">
+      <div class="g-title">2. Comparatif &amp; superlatif &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(comparativo y superlativo)</span></div>
+      <div class="g-rule">
+        <strong>Comparatif</strong><br>
+        supériorité → <em>plus + adj + que</em> : <span class="ex">Ce bureau est <em>plus grand que</em> l'autre.</span>
+        égalité → <em>aussi + adj + que</em> : <span class="ex">Il est <em>aussi qualifié que</em> son collègue.</span>
+        infériorité → <em>moins + adj + que</em> : <span class="ex">Cet hôtel est <em>moins cher que</em> celui-là.</span>
+      </div>
+      <div class="g-rule">
+        <strong>Superlatif</strong> — le/la/les + plus/moins + adj<br>
+        <span class="ex">C'est <em>le plus grand</em> immeuble du quartier.</span>
+        <span class="ex">C'est <em>la moins chère</em> des options.</span>
+      </div>
+      <div class="g-rule">
+        <strong>Formes irrégulières</strong><br>
+        bon → <em>meilleur</em> (comparatif) / <em>le meilleur</em> (superlatif)<br>
+        mauvais → <em>pire</em> / <em>le pire</em><br>
+        bien → <em>mieux</em> / <em>le mieux</em>
+        <span class="ex">Ce plan est <em>meilleur</em> que le précédent. / C'est <em>le meilleur</em> hôtel de la ville.</span>
+      </div>
+    </div>
+
+    <!-- 3. PRONOMS POSSESSIFS -->
+    <div class="g-section">
+      <div class="g-title">3. Pronoms possessifs &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(pronombres posesivos)</span></div>
+      <div class="g-subtitle">Remplacent «adjectif possessif + nom» · s'accordent avec le nom remplacé</div>
+      <table class="conj">
+        <tr><th>Possesseur</th><th>Masc. sing.</th><th>Fém. sing.</th><th>Masc. pl.</th><th>Fém. pl.</th></tr>
+        <tr><td>Je</td><td class="f">le mien</td><td class="f">la mienne</td><td class="f">les miens</td><td class="f">les miennes</td></tr>
+        <tr><td>Tu</td><td class="f">le tien</td><td class="f">la tienne</td><td class="f">les tiens</td><td class="f">les tiennes</td></tr>
+        <tr><td>Il/Elle</td><td class="f">le sien</td><td class="f">la sienne</td><td class="f">les siens</td><td class="f">les siennes</td></tr>
+        <tr><td>Nous</td><td class="f">le nôtre</td><td class="f">la nôtre</td><td class="f">les nôtres</td><td class="f">les nôtres</td></tr>
+        <tr><td>Vous</td><td class="f">le vôtre</td><td class="f">la vôtre</td><td class="f">les vôtres</td><td class="f">les vôtres</td></tr>
+        <tr><td>Ils/Elles</td><td class="f">le leur</td><td class="f">la leur</td><td class="f">les leurs</td><td class="f">les leurs</td></tr>
+      </table>
+      <div class="g-alert">Le pronom possessif s'accorde avec l'objet possédé, PAS avec le possesseur : «Mon bureau et <em>le sien</em>» (son bureau à lui/elle).</div>
+    </div>
+
+    <!-- 4. PRONOMS + IMPÉRATIF -->
+    <div class="g-section">
+      <div class="g-title">4. Pronoms COD/COI + impératif &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(pronombres con imperativo)</span></div>
+      <div class="g-rule">
+        <strong>Impératif affirmatif</strong> → pronom APRÈS le verbe, avec tiret<br>
+        <span class="ex">Envoie-<em>le</em> ! / Dites-<em>lui</em> ! / Donnez-<em>moi</em> les clés ! / Dis-<em>le-moi</em> !</span>
+        «Me» et «te» → <em>moi</em> et <em>toi</em> à l'impératif affirmatif.
+      </div>
+      <div class="g-rule">
+        <strong>Impératif négatif</strong> → pronom AVANT le verbe (ordre normal)<br>
+        <span class="ex">Ne <em>le</em> fais pas ! / Ne <em>lui</em> dis pas ! / Ne <em>me</em> laisse pas seul !</span>
+      </div>
+    </div>
+
+    <!-- 5. ADVERBES EN -MENT -->
+    <div class="g-section">
+      <div class="g-title">5. Adverbes en -ment &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(adverbios en -mente)</span></div>
+      <div class="g-rule">
+        <strong>Formation</strong> — féminin de l'adjectif + -ment<br>
+        <span class="ex">rapide → rapide<em>ment</em> · lent → lente<em>ment</em> · doux → douce<em>ment</em></span>
+      </div>
+      <div class="g-rule">
+        <strong>Adjectifs en -ant / -ent</strong> → -amment / -emment<br>
+        <span class="ex">courant → cour<em>amment</em> · récent → réc<em>emment</em> · prudent → prud<em>emment</em></span>
+      </div>
+    </div>
+
+    <!-- 6. IMPARFAIT VS PASSÉ COMPOSÉ -->
+    <div class="g-section">
+      <div class="g-title">6. Imparfait vs passé composé &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(imperfecto vs pretérito perfecto)</span></div>
+      <div class="g-subtitle">Dans un récit, les deux temps coexistent</div>
+      <div class="g-rule">
+        <strong>Imparfait</strong> → décor · état · action en cours · habitude passée<br>
+        <span class="ex">Il <em>pleuvait</em>. / Elle <em>était</em> fatiguée. / Tous les matins, il <em>prenait</em> le bus.</span>
+      </div>
+      <div class="g-rule">
+        <strong>Passé composé</strong> → action ponctuelle · événement · rupture<br>
+        <span class="ex">Soudain, elle <em>est arrivée</em>. / Il <em>a téléphoné</em> à 15h. / La réunion <em>a commencé</em>.</span>
+      </div>
+      <div class="g-rule">
+        <strong>Les deux ensemble</strong> → l'imparfait = fond, le PC = événement<br>
+        <span class="ex">Il <em>lisait</em> son rapport quand le téléphone <em>a sonné</em>.</span>
+        <span class="ex">Nous <em>attendions</em> dans le hall quand la délégation <em>est arrivée</em>.</span>
+      </div>
+    </div>
+
+    <!-- 7. INTERROGATION INDIRECTE -->
+    <div class="g-section">
+      <div class="g-title">7. L'interrogation indirecte &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(interrogación indirecta)</span></div>
+      <div class="g-subtitle">Rapporter une question sans point d'interrogation</div>
+      <div class="g-rule">
+        <strong>Question directe → question indirecte</strong><br>
+        «Quand partez-vous ?» → Je voudrais savoir <em>quand vous partez</em>.<br>
+        «Où est la salle ?» → Dites-moi <em>où est la salle</em>.<br>
+        «Est-ce que vous venez ?» → Je me demande <em>si vous venez</em>.<br>
+        <span class="ex">⚠️ «Est-ce que» disparaît ; «si» remplace les questions oui/non.</span>
+      </div>
+      <div class="g-rule">
+        <strong>Verbes introducteurs courants</strong><br>
+        savoir · demander · dire · se demander · vouloir savoir · expliquer
+        <span class="ex">Pouvez-vous me dire <em>si la réservation est confirmée</em> ?</span>
+      </div>
+    </div>
+
+    <!-- 8. GÉRONDIF -->
+    <div class="g-section">
+      <div class="g-title">8. Le gérondif &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(el gerundio)</span></div>
+      <div class="g-subtitle">En + participe présent → simultanéité · moyen · condition</div>
+      <div class="g-rule">
+        <strong>Formation</strong> — <em>en</em> + radical «nous» + <em>-ant</em><br>
+        <span class="ex">parler → en parlant · travailler → en travaillant · prendre → en prenant</span>
+      </div>
+      <div class="g-rule">
+        <strong>Formes irrégulières</strong><br>
+        être → <em>en étant</em> · avoir → <em>en ayant</em> · savoir → <em>en sachant</em>
+      </div>
+      <div class="g-rule">
+        <strong>Emplois</strong><br>
+        Simultanéité : <span class="ex">Il prend des notes <em>en écoutant</em>. (mientras escucha)</span>
+        Moyen : <span class="ex">C'est <em>en travaillant</em> qu'on progresse. (trabajando)</span>
+        Condition : <span class="ex"><em>En partant</em> tôt, tu éviteras les embouteillages.</span>
+      </div>
+    </div>
+
+    <!-- 9. INDÉFINIS -->
+    <div class="g-section">
+      <div class="g-title">9. Pronoms &amp; adjectifs indéfinis &nbsp;<span style="font-weight:400;font-size:13px;color:var(--muted)">(indefinidos)</span></div>
+      <div class="g-rule">
+        <strong>Pronoms indéfinis courants</strong><br>
+        <em>quelqu'un</em> (alguien) · <em>quelque chose</em> (algo) · <em>personne</em> (nadie) · <em>rien</em> (nada)<br>
+        <em>tout</em> (todo) · <em>tous / toutes</em> (todos/todas) · <em>chacun/chacune</em> (cada uno)
+        <span class="ex">— Quelqu'un a appelé ? — Non, personne. / Il n'y a rien à faire.</span>
+      </div>
+      <div class="g-rule">
+        <strong>Adjectifs indéfinis</strong> (accompagnent un nom)<br>
+        <em>chaque</em> (cada) · <em>aucun/aucune</em> (ningún/ninguna) · <em>certains/certaines</em> (algunos/as)<br>
+        <em>plusieurs</em> (varios) · <em>tout/toute/tous/toutes</em> (todo/a/os/as)
+        <span class="ex">Chaque délégué a reçu un dossier. / Aucun problème n'a été signalé.</span>
+      </div>
+      <div class="g-alert">«Personne» et «rien» sont négatifs : ils s'emploient avec «ne» : «Il ne voit <em>personne</em>.» / «Il ne dit <em>rien</em>.»</div>
+    </div>
+
+    <div class="kbd-hint">
+      ⌨️ <strong>Raccourcis :</strong> <strong>1 · 2 · 3 · 4</strong> pour répondre · <strong>Entrée / Espace</strong> pour la question suivante · <strong>⌂</strong> pour revenir à la portada.
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+/* ================================================================
+   BANQUE — D2-B (66 questions)
+   U7: Conditionnel · Comparatif · Possessifs · COD/COI+impératif · Adverbes
+   U8: Imparfait vs PC · Interrogation indirecte · Gérondif · Indéfinis
+================================================================ */
+const BANK = [
+
+  // ── CONDITIONNEL (12) ──────────────────────────────────────
+  { topic:"Conditionnel", q:"Complétez : « Je ___ (vouloir) un café, s'il vous plaît. »", tr:"Completa: «Yo ___ un café, por favor.» (querer — cortesía)",
+    opts:["veux","voulais","voudrais","voudrai"], ans:2,
+    xp:"VOULOIR – conditionnel présent :\nje voudrais · tu voudrais · il/elle voudrait\nnous voudrions · vous voudriez · ils/elles voudraient\n→ Radical conditionnel = voudr- + terminaisons -ais/-ais/-ait/-ions/-iez/-aient\n/ VOULOIR – condicional presente:\nyo querría · tú querrías · él querría\nnos. querríamos · vos. querríais · ellos querrían\n★ «Je voudrais» = forma de cortesía para pedir algo." },
+
+  { topic:"Conditionnel", q:"Quelle est la forme correcte ? « ___ -vous me donner votre numéro ? »", tr:"¿Cuál es la forma correcta? (poder — fórmula de cortesía)",
+    opts:["Pouvez","Pouviez","Pourriez","Pourrez"], ans:2,
+    xp:"POUVOIR – conditionnel présent :\nje pourrais · tu pourrais · il/elle pourrait\nnous pourrions · vous pourriez · ils/elles pourraient\n→ Radical : pourr- (irrégulier)\n/ POUVOIR – condicional:\nyo podría · tú podrías · él podría\nnos. podríamos · vos. podríais · ellos podrían\n★ Pourriez-vous = ¿Podría usted? — muy frecuente en contexto diplomático." },
+
+  { topic:"Conditionnel", q:"Complétez : « Ce ___ une bonne idée d'y aller. »", tr:"Completa: «___ una buena idea ir.» (ser — condición hipotética)",
+    opts:["sera","est","serait","soit"], ans:2,
+    xp:"ÊTRE – conditionnel présent :\nje serais · tu serais · il/elle serait\nnous serions · vous seriez · ils/elles seraient\n→ Radical : ser- (irrégulier)\n/ ÊTRE – condicional:\nyo sería · tú serías · él sería\nnos. seríamos · vos. seríais · ellos serían\n★ «Ce serait» exprime une hypothèse ou supposition." },
+
+  { topic:"Conditionnel", q:"Complétez : « Nous ___ (avoir) besoin de votre aide. »", tr:"Completa: «Nosotros ___ necesitar su ayuda.» (tener — hipótesis)",
+    opts:["aurons","avions","aurions","avons"], ans:2,
+    xp:"AVOIR – conditionnel présent :\nje aurais · tu aurais · il/elle aurait\nnous aurions · vous auriez · ils/elles auraient\n→ Radical : aur- (irrégulier)\n/ AVOIR – condicional:\nyo tendría · tú tendrías · él tendría\nnos. tendríamos · vos. tendríais · ellos tendrían" },
+
+  { topic:"Conditionnel", q:"Choisissez la phrase correcte au conditionnel passé.", tr:"Elige la oración correcta en condicional pasado.",
+    opts:["J'aurais dû partir plus tôt.","J'aurait dû partir plus tôt.","J'aurais du partir plus tôt.","J'aurai dû partir plus tôt."], ans:0,
+    xp:"CONDITIONNEL PASSÉ = avoir/être au conditionnel + participe passé\nje aurais · tu aurais · il aurait · nous aurions · vous auriez · ils auraient + PP\n→ «J'aurais dû» = yo debería haber (reproche o arrepentimiento)\n★ Attention : «dû» porte un accent circonflexe (participe de DEVOIR)." },
+
+  { topic:"Conditionnel", q:"Quelle terminaison du conditionnel est correcte pour «il» ? « Il ___ (aller) au marché si elle l'appelait. »", tr:"¿Qué terminación del condicional es correcta para «il»?",
+    opts:["irais","irait","ira","irons"], ans:1,
+    xp:"ALLER – conditionnel présent :\nje irais · tu irais · il/elle irait\nnous irions · vous iriez · ils/elles iraient\n→ Radical futur/conditionnel : ir- (irrégulier)\n/ ALLER – condicional:\nyo iría · tú irías · él iría · nos. iríamos · vos. iríais · ellos irían\n★ Structure hypothétique : Si + imparfait → conditionnel présent." },
+
+  { topic:"Conditionnel", q:"Complétez : « Si j'avais le temps, je ___ (faire) du sport. »", tr:"Si tuviera tiempo, yo ___ deporte. (hacer)",
+    opts:["ferai","faisais","ferais","fasse"], ans:2,
+    xp:"FAIRE – conditionnel présent :\nje ferais · tu ferais · il/elle ferait\nnous ferions · vous feriez · ils/elles feraient\n→ Radical : fer- (irrégulier, même que futur)\n/ FAIRE – condicional:\nyo haría · tú harías · él haría · nos. haríamos · vos. haríais · ellos harían\n★ Si + imparfait → conditionnel (hypothèse irréelle du présent)." },
+
+  { topic:"Conditionnel", q:"Complétez : « Ils ___ (venir) s'ils pouvaient. »", tr:"Ellos ___ si pudieran. (venir)",
+    opts:["viendraient","vendraient","viendraient","viendront"], ans:0,
+    xp:"VENIR – conditionnel présent :\nje viendrais · tu viendrais · il/elle viendrait\nnous viendrions · vous viendriez · ils/elles viendraient\n→ Radical : viendr- (irrégulier)\n/ VENIR – condicional:\nyo vendría · tú vendrías · él vendría · nos. vendríamos · vos. vendríais · ellos vendrían" },
+
+  { topic:"Conditionnel", q:"Selon la presse, le premier ministre ___ démissionner demain.", tr:"Según la prensa, el primer ministro ___ renunciar mañana.",
+    opts:["va","allait","pourrait","peut"], ans:2,
+    xp:"USAGE JOURNALISTIQUE du conditionnel :\nLe conditionnel exprime une information NON CONFIRMÉE (selon des sources).\n→ «il pourrait, il serait, il aurait déclaré» = mode conditionnel journalistique\n/ Uso periodístico del condicional:\n«podría, habría declarado» = información no confirmada\n★ Très fréquent dans la presse diplomatique et politique." },
+
+  { topic:"Conditionnel", q:"Complétez : « Je ___ (aimer) visiter Paris un jour. »", tr:"Me ___ visitar París algún día. (gustar)",
+    opts:["aimerais","aimais","aimerai","aime"], ans:0,
+    xp:"AIMER – conditionnel présent :\nje aimerais · tu aimerais · il/elle aimerait\nnous aimerions · vous aimeriez · ils/elles aimeraient\n→ Verbe régulier : radical = aimer- + terminaisons conditionnelles\n/ AIMER – condicional:\nyo amaría (me gustaría) · tú amarías · él amaría\n★ «J'aimerais» est plus poli que «je veux» pour exprimer un désir." },
+
+  { topic:"Conditionnel", q:"Complétez : « Vous ___ (devoir) appeler avant de venir. »", tr:"Ustedes ___ llamar antes de venir. (deber — consejo cortés)",
+    opts:["devrez","devriez","deviez","devez"], ans:1,
+    xp:"DEVOIR – conditionnel présent :\nje devrais · tu devrais · il/elle devrait\nnous devrions · vous devriez · ils/elles devraient\n→ Radical : devr- (irrégulier)\n/ DEVOIR – condicional:\nyo debería · tú deberías · él debería · nos. deberíamos · vos. deberíais · ellos deberían\n★ «Vous devriez» = consejo cortés : Usted debería." },
+
+  { topic:"Conditionnel", q:"Complétez : « Si nous partions à l'heure, nous ___ (arriver) à temps. »", tr:"Si partiéramos a tiempo, ___ (llegar) a tiempo.",
+    opts:["arriveions","arriverions","arriverons","arrivions"], ans:1,
+    xp:"Terminaisons CONDITIONNEL pour «nous» : -ions (JAMAIS -eions)\n→ Radical + -ions : arriver → nous arriverions\nATTENTION : Ne pas confondre conditionnel (arriverions) et imparfait (arrivions)\n→ Conditionnel nous = radical futur + -ions\n→ Imparfait nous = radical présent + -ions\n★ «Si + imparfait → conditionnel»." },
+
+  // ── COMPARATIF & SUPERLATIF (10) ──────────────────────────────
+  { topic:"Comparatif & Superlatif", q:"Complétez : « Ce rapport est ___ long ___ le précédent. »", tr:"Completa: «Este informe es ___ largo ___ el anterior.»",
+    opts:["plus … comme","aussi … que","plus … que","autant … que"], ans:2,
+    xp:"COMPARATIF D'ADJECTIF :\n► Supériorité : PLUS + adj + QUE\n► Égalité : AUSSI + adj + QUE\n► Infériorité : MOINS + adj + QUE\n→ «Ce rapport est plus long que le précédent.»\n/ COMPARATIVO:\n► Superioridad: MÁS + adj + QUE · Igualdad: TAN + adj + COMO · Inferioridad: MENOS + adj + QUE" },
+
+  { topic:"Comparatif & Superlatif", q:"Quelle forme est correcte ? « Elle travaille ___ son collègue. »", tr:"¿Cuál es la forma correcta? (igualdad, verbo)",
+    opts:["aussi que","autant que","plus que","autant comme"], ans:1,
+    xp:"COMPARATIF DE VERBE (quantité d'action) :\n► Supériorité : PLUS que\n► Égalité : AUTANT que\n► Infériorité : MOINS que\n→ AUTANT s'utilise avec un verbe ou pour comparer des quantités\n→ AUSSI s'utilise avec un ADJECTIF ou ADVERBE\n★ Elle travaille autant que lui. vs Elle est aussi efficace que lui." },
+
+  { topic:"Comparatif & Superlatif", q:"Choisissez le superlatif correct : « C'est ___ hôtel de la ville. »", tr:"Elige el superlativo correcto: «Es ___ hotel de la ciudad.»",
+    opts:["le plus beau","le plus bel","le beau","le meilleur beau"], ans:0,
+    xp:"SUPERLATIF : le/la/les + PLUS/MOINS + adjectif + DE\n→ C'est le plus beau → devant consonne : BEAU\n→ Devant voyelle/H muet : BEL (un bel hôtel, mais le plus bel hôtel)\n★ Le superlatif = l'article défini + plus/moins + adj + de + groupe nominal\n/ SUPERLATIVO: el/la + MÁS/MENOS + adj + DE + grupo nominal" },
+
+  { topic:"Comparatif & Superlatif", q:"Quel est le comparatif irrégulier de «bien» ?", tr:"¿Cuál es el comparativo irregular de «bien» (adverbio)?",
+    opts:["plus bien","mieux","aussi bon","meilleur"], ans:1,
+    xp:"COMPARATIFS IRRÉGULIERS :\n► BON (adj) → meilleur(e)(s) — comparatif de supériorité\n► BIEN (adv) → mieux — comparatif de supériorité\n► MAUVAIS (adj) → pire / plus mauvais\n► MAL (adv) → pis / plus mal\n★ NE PAS DIRE «plus bien» → MIEUX / NE PAS DIRE «plus bon» → MEILLEUR\n/ MEJOR como adjetivo = meilleur · MEJOR como adverbio = mieux" },
+
+  { topic:"Comparatif & Superlatif", q:"Complétez : « Ce vin est ___ (bon) ___ celui-là. »", tr:"Completa: «Este vino es ___ (bueno) ___ ese.»",
+    opts:["plus bon que","meilleur que","mieux que","aussi bon comme"], ans:1,
+    xp:"MEILLEUR = comparatif de supériorité de BON (adjectif)\n→ BON → meilleur(e) · bons → meilleurs · bonnes → meilleures\n★ MEILLEUR s'accorde comme un adjectif normal\nConfusion fréquente : MIEUX (adverbe) ≠ MEILLEUR (adjectif)\n→ Ce vin est meilleur (adj modifie «vin»)\n→ Elle chante mieux (adv modifie le verbe «chante»)" },
+
+  { topic:"Comparatif & Superlatif", q:"Choisissez la forme correcte : « Paris est la ___ belle ville du monde. »", tr:"Elige la forma correcta: «París es la ___ bella ciudad del mundo.»",
+    opts:["plus","moins","très","autant"], ans:0,
+    xp:"SUPERLATIF RELATIF = le/la/les + PLUS ou MOINS + adjectif (+ de + groupe)\n→ la plus belle ville DU monde\n★ L'article défini (le/la/les) s'accorde avec le nom : la (ville) plus belle\n/ SUPERLATIVO RELATIVO: el/la + MÁS/MENOS + adj + DE + grupo\n→ la ciudad más hermosa DEL mundo" },
+
+  { topic:"Comparatif & Superlatif", q:"Complétez : « Il y a ___ monde aujourd'hui ___ hier. »", tr:"Completa: «Hay ___ gente hoy ___ ayer.» (más ... que)",
+    opts:["plus de … que","plus … que","autant de … que","plus de … de"], ans:0,
+    xp:"COMPARATIF DE QUANTITÉ (nom) :\n► Supériorité : PLUS DE + nom + QUE\n► Égalité : AUTANT DE + nom + QUE\n► Infériorité : MOINS DE + nom + QUE\n→ «plus de monde que» (world = nom dénombrable/indénombrable)\n/ COMPARATIVO DE CANTIDAD: MÁS + sustantivo + QUE" },
+
+  { topic:"Comparatif & Superlatif", q:"Choisissez la phrase correcte.", tr:"Elige la oración correcta.",
+    opts:["C'est le pire film de l'année.","C'est le plus mauvais film de l'année.","Les deux sont correctes.","C'est le plus pire film de l'année."], ans:2,
+    xp:"PIRE = superlatif de MAUVAIS (comparatif irrégulier)\n→ MAUVAIS → pire / plus mauvais (les deux formes existent)\n→ «le pire» et «le plus mauvais» sont TOUS LES DEUX acceptés\n★ Jamais «le plus pire» (doublon redondant)\n/ PIRE = comparativo/superlativo irregular de MAUVAIS en francés" },
+
+  { topic:"Comparatif & Superlatif", q:"Quel mot complète : « Elle est ___ intelligente ___ son frère. » (infériorité)", tr:"¿Qué palabra completa? (inferioridad)",
+    opts:["moins … que","plus … que","aussi … que","autant … que"], ans:0,
+    xp:"COMPARATIF D'INFÉRIORITÉ :\n► MOINS + adjectif/adverbe + QUE\n→ Elle est moins intelligente que son frère.\n/ COMPARATIVO DE INFERIORIDAD : MENOS + adj + QUE\n→ Ella es menos inteligente que su hermano.\n★ Comparer: plus … que (sup.) · aussi … que (éga.) · moins … que (inf.)" },
+
+  { topic:"Comparatif & Superlatif", q:"Complétez le superlatif : « C'est ___ candidat ___ sérieux. »", tr:"Completa el superlativo: «Es el candidato más serio.»",
+    opts:["le plus … le","le … plus","le … le plus","un plus"], ans:2,
+    xp:"SUPERLATIF POSTPOSÉ : article défini + nom + le/la/les plus + adj\n→ «C'est le candidat le plus sérieux.»\n→ L'article défini se répète (le candidat → le plus sérieux)\n★ Deux positions possibles :\n→ C'est le plus beau candidat. (adj avant nom)\n→ C'est le candidat le plus sérieux. (adj après nom, article répété)" },
+
+  // ── PRONOMS POSSESSIFS (8) ──────────────────────────────────
+  { topic:"Pronoms possessifs", q:"Remplacez : « C'est mon stylo. » → « C'est ___ »", tr:"Reemplaza con pronombre posesivo: «Es mi bolígrafo.»",
+    opts:["le mien","le sien","le tien","la mienne"], ans:0,
+    xp:"PRONOMS POSSESSIFS (remplacent adj. possessif + nom) :\n          Masc.sg  Fém.sg   Masc.pl   Fém.pl\n1sg (je) : le mien · la mienne · les miens · les miennes\n2sg (tu) : le tien · la tienne · les tiens · les tiennes\n3sg (il/elle): le sien · la sienne · les siens · les siennes\n1pl (nous): le nôtre · la nôtre · les nôtres · les nôtres\n2pl (vous): le vôtre · la vôtre · les vôtres · les vôtres\n3pl (ils):  le leur · la leur · les leurs · les leurs\n→ «mon stylo» (masc.sg, 1sg) → le mien" },
+
+  { topic:"Pronoms possessifs", q:"Complétez : « Sa voiture est rouge, la ___ est bleue. » (à toi)", tr:"Completa: «Su coche es rojo, el ___ es azul.» (el tuyo)",
+    opts:["tien","tienne","sienne","mienne"], ans:1,
+    xp:"PRONOM POSSESSIF féminin singulier :\nla mienne (moi) · la tienne (toi) · la sienne (lui/elle)\nla nôtre (nous) · la vôtre (vous) · la leur (eux/elles)\n→ «voiture» = féminin → pronom féminin\n→ «à toi» → 2e personne sing. → LA TIENNE\n/ PRONOMBRE POSESIVO femenino singular: la mía · la tuya · la suya" },
+
+  { topic:"Pronoms possessifs", q:"Quel pronom remplace «nos billets» ?", tr:"¿Qué pronombre reemplaza «nos billets»?",
+    opts:["les nôtres","les vôtres","les leurs","le nôtre"], ans:0,
+    xp:"PRONOM POSSESSIF pluriel pour NOUS :\n→ nos billets (masc.pl) → LES NÔTRES\n→ nos valises (fém.pl) → LES NÔTRES\n★ Nôtres / vôtres : même forme pour masc. et fém. au pluriel\n★ Attention à l'accent circonflexe : nôtre/vôtre (≠ notre/votre adj.)\n/ PRONOMBRE POSESIVO plural de «nosotros»: los nuestros/las nuestras = les nôtres" },
+
+  { topic:"Pronoms possessifs", q:"Remplacez «leurs documents» par le pronom possessif correct.", tr:"Reemplaza «leurs documents» por el pronombre posesivo correcto.",
+    opts:["les leurs","le leur","les siens","les leurs"], ans:0,
+    xp:"PRONOM POSSESSIF 3e personne pluriel :\n→ leur document (masc.sg) → LE LEUR\n→ leur idée (fém.sg) → LA LEUR\n→ leurs documents (masc.pl) → LES LEURS\n→ leurs idées (fém.pl) → LES LEURS\n★ Pour LEUR/LEURS, le pronom s'accorde avec le nom remplacé, pas avec le possesseur\n/ PRONOMBRE POSESIVO 3a persona plural: el/la/los/las suyos(as) = le/la/les leur(s)" },
+
+  { topic:"Pronoms possessifs", q:"Complétez : « Mon passeport est valide, et ___ ? » (s'adresser à votre supérieur)", tr:"Completa: «Mi pasaporte es válido, ¿y ___?» (dirigirse al superior)",
+    opts:["le sien","le vôtre","le tien","le leur"], ans:1,
+    xp:"PRONOM POSSESSIF 2e personne pluriel/formel (VOUS) :\n→ votre passeport (masc.sg) → LE VÔTRE\n→ votre valise (fém.sg) → LA VÔTRE\n→ vos billets (masc.pl) → LES VÔTRES\n★ Accent circonflexe obligatoire : vôtre ≠ votre (adjectif)\n/ PRONOMBRE POSESIVO formal: el suyo (de usted) = le vôtre" },
+
+  { topic:"Pronoms possessifs", q:"Phrase correcte : le pronom possessif s'accorde avec…", tr:"El pronombre posesivo concuerda con...",
+    opts:["le possesseur","le nom remplacé","le verbe","le sujet grammatical"], ans:1,
+    xp:"ACCORD DU PRONOM POSSESSIF :\nLe pronom possessif s'accorde en GENRE et NOMBRE avec le NOM REMPLACÉ\n(pas avec le possesseur)\n→ Sa valise → la sienne (fém. car «valise» est fém.)\n→ Son sac → le sien (masc. car «sac» est masc.)\n★ Même si le possesseur est féminin : Marie → son sac → LE SIEN (masc.)" },
+
+  { topic:"Pronoms possessifs", q:"Complétez : « J'ai oublié mon badge. Puis-je utiliser ___ ? » (à ton collègue)", tr:"Completa: «Olvidé mi credencial. ¿Puedo usar ___?» (a tu colega, tuteo)",
+    opts:["le tien","le sien","le leur","le vôtre"], ans:0,
+    xp:"PRONOM POSSESSIF 2e personne singulier (TU) :\n→ ton badge (masc.sg) → LE TIEN\n→ ta carte (fém.sg) → LA TIENNE\n→ tes documents (masc.pl) → LES TIENS\n→ tes notes (fém.pl) → LES TIENNES\n/ PRONOMBRE POSESIVO tuyo: el tuyo · la tuya · los tuyos · las tuyas" },
+
+  { topic:"Pronoms possessifs", q:"Remplacez : « Ces affaires sont à lui. » → pronom possessif.", tr:"Reemplaza: «Estas cosas son de él.» → pronombre posesivo.",
+    opts:["Ce sont les siennes.","Ce sont les siens.","Ce sont les leurs.","Ce sont les tiennes."], ans:1,
+    xp:"PRONOM POSSESSIF 3e pers. sing. masculin pluriel :\n→ ses affaires (fém.pl, à lui) → LES SIENNES\n→ ses bagages (masc.pl, à lui) → LES SIENS\n★ «Affaires» est féminin pluriel → les siennes\nMais «bagages» est masculin → les siens\n/ En español: «affaires» es femenino → las suyas." },
+
+  // ── COD/COI + IMPÉRATIF (8) ──────────────────────────────────
+  { topic:"COD/COI + Impératif", q:"Remplacez le COD : « Je lis ce rapport. » → ?", tr:"Reemplaza el CD: «Leo este informe.»",
+    opts:["Je le lis.","Je lui lis.","Je en lis.","Je y lis."], ans:0,
+    xp:"PRONOMS COD (complément d'objet direct) :\nme · te · le/la · nous · vous · les\n→ «ce rapport» = objet direct masculin sing. → LE\n→ Position : AVANT le verbe conjugué : Je LE lis.\n/ PRONOMBRES CD:\nme · te · lo/la · nos · os · los/las\n→ «este informe» = masculino sing. → lo leo" },
+
+  { topic:"COD/COI + Impératif", q:"Remplacez le COI : « Je téléphone à ma directrice. » → ?", tr:"Reemplaza el CI: «Llamo a mi directora.»",
+    opts:["Je la téléphone.","Je lui téléphone.","Je y téléphone.","Je en téléphone."], ans:1,
+    xp:"PRONOMS COI (complément d'objet indirect, remplace à + personne) :\nme · te · lui · nous · vous · leur\n→ «à ma directrice» = COI (à + personne) → LUI\n→ Position : AVANT le verbe : Je LUI téléphone.\n★ LUI = à lui ET à elle (3e pers. sing.)\n/ PRONOMBRES CI: me · te · le/les · nos · os → lui reemplaza «a él/a ella»" },
+
+  { topic:"COD/COI + Impératif", q:"À l'impératif affirmatif, où se place le pronom COD ?", tr:"En imperativo afirmativo, ¿dónde va el pronombre CD?",
+    opts:["Avant le verbe","Après le verbe, avec un trait d'union","Avant le sujet","Après le complément"], ans:1,
+    xp:"IMPÉRATIF AFFIRMATIF + PRONOM :\n→ Pronom APRÈS le verbe, relié par trait d'union\nExemples : Lis-LE ! · Appelle-LA ! · Téléphone-LUI ! · Donne-LE-MOI !\n★ Contraste avec l'impératif négatif : NE le lis PAS. (pronom avant)\n/ IMPERATIVO AFIRMATIVO: pronombre DESPUÉS del verbo con guion\n→ ¡Léelo! = Lis-le ! · ¡Llámala! = Appelle-la !" },
+
+  { topic:"COD/COI + Impératif", q:"Choisissez la forme correcte à l'impératif affirmatif : « Donne ___ ! » (donne le livre à moi)", tr:"Elige la forma correcta en imperativo afirmativo: «Dámelo.»",
+    opts:["le me donne","donne-le-moi","donne-moi-le","me-le donne"], ans:1,
+    xp:"ORDRE DES PRONOMS à l'impératif affirmatif :\n→ VERBE + COD + COI : Donne-le-moi (ça = donne le livre à moi)\n→ Si COI = moi/toi, l'ordre est : verbe + COD + moi/toi\n→ Donne-le-moi · Passe-la-lui · Envoie-les-nous\n★ ATTENTION : «me» → «moi» et «te» → «toi» à l'impératif affirmatif" },
+
+  { topic:"COD/COI + Impératif", q:"Transformez : « Ne parlez pas à ces personnes. » → avec pronom", tr:"Transforma con pronombre: «No les hablen a esas personas.»",
+    opts:["Ne leur parlez pas.","Ne les parlez pas.","Ne parlez-leur pas.","Parlez-leur pas."], ans:0,
+    xp:"IMPÉRATIF NÉGATIF + PRONOM :\n→ NE + pronom + verbe + PAS : Ne leur parlez pas.\n→ Contraste avec affirmatif : Parlez-leur ! (après)\n→ «ces personnes» = COI (parler À qqn) → LEUR\n/ IMPERATIVO NEGATIVO: NO + pronombre + verbo\n→ No les hablen = Ne leur parlez pas." },
+
+  { topic:"COD/COI + Impératif", q:"Remplacez le COD : « Elle regardait les étudiants. »", tr:"Reemplaza el CD: «Ella miraba a los estudiantes.»",
+    opts:["Elle leur regardait.","Elle les regardait.","Elle y regardait.","Elle en regardait."], ans:1,
+    xp:"PRONOM COD 3e personne pluriel : LES\n→ «les étudiants» = objet direct pluriel → LES\n→ Position : avant le verbe conjugué : Elle LES regardait.\n★ LES = masc. et fém. pluriel\n/ PRONOMBRE CD plural: los/las → LES en francés\n→ Ella los miraba = Elle les regardait." },
+
+  { topic:"COD/COI + Impératif", q:"Quelle phrase est correcte ? (COD au futur proche)", tr:"¿Qué oración es correcta? (CD en futuro próximo)",
+    opts:["Je vais le lire.","Je vais lire le.","Je le vais lire.","Le je vais lire."], ans:0,
+    xp:"COD AU FUTUR PROCHE (aller + infinitif) :\n→ Pronom entre «aller conjugué» et l'infinitif : Je vais LE lire.\n★ Règle générale : le pronom se place AVANT l'infinitif qui le gouverne\n→ Je peux LA voir. · Il veut LES inviter. · Nous allons LEUR téléphoner.\n/ CD con perífrasis verbal: el pronombre va ANTES del infinitivo" },
+
+  { topic:"COD/COI + Impératif", q:"Remplacez correctement : « Ils ont envoyé les documents aux délégués. »", tr:"Reemplaza: «Enviaron los documentos a los delegados.»",
+    opts:["Ils les leur ont envoyés.","Ils leur les ont envoyés.","Ils les leur ont envoyé.","Ils leur les ont envoyé."], ans:0,
+    xp:"DOUBLE PRONOM (COD + COI) devant verbe :\nOrdre : me/te/nous/vous PUIS le/la/les PUIS lui/leur\n→ Ou, si pas me/te/nous/vous : le/la/les PUIS lui/leur\n→ «les documents» (COD) → LES · «aux délégués» (COI) → LEUR\n→ Ils LES LEUR ont envoyés.\n★ PP accordé avec COD (les documents, masc.pl) → envoyés" },
+
+  // ── IMPARFAIT VS PASSÉ COMPOSÉ (12) ──────────────────────────
+  { topic:"Imparfait vs PC", q:"Choisissez : « Hier, je ___ (manger) au restaurant quand il ___ (appeler). »", tr:"Ayer, yo ___ en el restaurante cuando él ___.",
+    opts:["mangeais … a appelé","mangeais … appelait","ai mangé … a appelé","ai mangé … appelait"], ans:0,
+    xp:"IMPARFAIT vs PASSÉ COMPOSÉ :\n► Imparfait = action en cours (arrière-plan, durée)\n► Passé composé = action ponctuelle qui interrompt (premier plan)\n→ «mangeais» (en train de manger = imparfait)\n→ «a appelé» (coup de fil précis = passé composé)\n/ Imperfecto vs Pretérito indefinido:\n→ comía (acción en progreso) + llamó (acción puntual que interrumpe)" },
+
+  { topic:"Imparfait vs PC", q:"Complétez : « Quand j'étais enfant, je ___ (jouer) tous les jours. »", tr:"Cuando era niño, yo ___ (jugar) todos los días.",
+    opts:["ai joué","jouais","jouera","joue"], ans:1,
+    xp:"IMPARFAIT = habitude répétée dans le passé\n→ Marqueurs : quand j'étais enfant · tous les jours · souvent · toujours · chaque\n→ «tous les jours» → action habituelle → IMPARFAIT : je jouais\n/ Indicador de imperfecto: «cuando era niño» + «todos los días» = hábito pasado\n→ IMPARFAIT = yo jugaba (hábito, estado, acción repetida)" },
+
+  { topic:"Imparfait vs PC", q:"Complétez : « Ce matin, elle ___ (se lever) à 7 h et ___ (prendre) son café. »", tr:"Esta mañana, ella ___ a las 7 y ___ su café.",
+    opts:["se levait … prenait","s'est levée … a pris","se leva … prit","se levait … a pris"], ans:1,
+    xp:"PASSÉ COMPOSÉ = actions ponctuelles, faits datés et terminés\n→ «ce matin» + heure précise → actions complètes et successives → PC\n→ se lever (pronominal) → s'est levée (accord avec sujet «elle»)\n→ prendre → a pris\n/ Indicador de PC: «esta mañana» + hora precisa = acciones terminadas\n→ se levó (s'est levée) + tomó (a pris)" },
+
+  { topic:"Imparfait vs PC", q:"Quel temps exprime une description dans le passé ?", tr:"¿Qué tiempo expresa una descripción en el pasado?",
+    opts:["Passé composé","Imparfait","Futur simple","Conditionnel"], ans:1,
+    xp:"IMPARFAIT = description, état, contexte dans le passé\n→ La pièce était grande. · Il faisait beau. · Elle avait les yeux bleus.\n★ Signaux d'imparfait : être/avoir/sembler/paraître + description\nContraste PC = événements qui font avancer le récit\n/ IMPERFECTO = descripción de estados en el pasado\n→ La habitación era grande. · Hacía buen tiempo." },
+
+  { topic:"Imparfait vs PC", q:"Complétez : « Pendant qu'il ___ (dormir), le téléphone ___ (sonner). »", tr:"Mientras él ___ (dormir), el teléfono ___ (sonar).",
+    opts:["dormait … a sonné","a dormi … a sonné","dormait … sonnait","a dormi … sonnait"], ans:0,
+    xp:"PENDANT QUE + IMPARFAIT (arrière-plan) + PC (action soudaine) :\n→ «pendant qu'il dormait» = action en cours (imparfait)\n→ «le téléphone a sonné» = action soudaine qui survient (PC)\n★ Schéma narratif : imparfait (décor) + passé composé (événement)\n/ «Mientras + imperfecto» + «pretérito indefinido» (acción repentina)" },
+
+  { topic:"Imparfait vs PC", q:"Choisissez : « Elle n'___ (aller) jamais en Europe avant 2010. »", tr:"Ella nunca ___ (ir) a Europa antes de 2010.",
+    opts:["était jamais allée","allait jamais","est jamais allée","avait jamais été"], ans:2,
+    xp:"PASSÉ COMPOSÉ = expérience de vie avec marqueur temporel («avant X»)\n→ «jamais» + période terminée → PASSÉ COMPOSÉ\n→ Elle n'est jamais allée (aller = verbe de déplacement → auxiliaire ÊTRE)\n★ Accord PP avec sujet : allée (fém.)\n/ PC con ÊTRE: ella nunca había ido → Elle n'est jamais allée." },
+
+  { topic:"Imparfait vs PC", q:"Complétez : « Je ___ (vouloir) te parler mais tu ___ (partir) avant. »", tr:"Yo ___ hablarte pero tú ___ antes.",
+    opts:["voulais … es parti","ai voulu … es parti","voulais … partais","ai voulu … partais"], ans:0,
+    xp:"VOULOIR à l'imparfait = intention ou désir en cours (pas accompli)\n→ «je voulais» = j'avais l'intention de (imparfait — état mental)\n→ «tu es parti» = action ponctuelle et terminée (PC)\n★ VOULOIR, POUVOIR, SAVOIR à l'imparfait expriment souvent un état mental\n/ «Quería» (imparfait) + «te fuiste» (PC = acción terminada)" },
+
+  { topic:"Imparfait vs PC", q:"Choisissez : « Tout à coup, un homme ___ (entrer) dans la pièce. »", tr:"De repente, un hombre ___ (entrar) en la habitación.",
+    opts:["entrait","est entré","entrera","entrât"], ans:1,
+    xp:"PASSÉ COMPOSÉ = action soudaine, rupture dans le récit\n→ Marqueurs de soudaineté : «tout à coup» · «soudain» · «brusquement» → PC\n→ un homme EST ENTRÉ (aller/venir/entrer/sortir → auxiliaire ÊTRE)\n★ Accord PP : entré (masc.)\n/ PC: acción repentina (de repente → pretérito indefinido = entró)" },
+
+  { topic:"Imparfait vs PC", q:"Complétez : « Avant, les réunions ___ (durer) 3 heures ; la semaine dernière, elles ___ (durer) une heure. »", tr:"Antes, las reuniones ___ 3 horas; la semana pasada ___ una hora.",
+    opts:["duraient … ont duré","ont duré … duraient","duraient … duraient","ont duré … ont duré"], ans:0,
+    xp:"OPPOSITION IMPARFAIT (habitude passée) / PC (fait précis) :\n→ «avant» + habitude → IMPARFAIT : duraient\n→ «la semaine dernière» + fait ponctuel → PC : ont duré\n★ «Avant» peut déclencher l'imparfait (état habituel)\n★ «La semaine dernière / hier / ce matin» → passé composé\n/ Antes (hábito) → imperfecto · La semana pasada (hecho puntual) → PC" },
+
+  { topic:"Imparfait vs PC", q:"Quel temps utilise-t-on après «c'était la première fois que» ?", tr:"¿Qué tiempo se usa después de «c'était la première fois que»?",
+    opts:["Imparfait","Passé composé","Futur","Conditionnel"], ans:1,
+    xp:"C'ÉTAIT LA PREMIÈRE FOIS QUE → PASSÉ COMPOSÉ\n→ C'était la première fois qu'il avait visité Paris. (ou PC)\n→ C'était la première fois que je mangeais des escargots. (imparfait aussi possible)\n★ En général : première fois / dernière fois + PC pour l'événement principal\n/ «Era la primera vez que» → pretérito indefinido (PC)" },
+
+  { topic:"Imparfait vs PC", q:"Choisissez la version correcte du récit : il entre, il voit, il réagit.", tr:"Elige la versión correcta para narrar: entra, ve, reacciona.",
+    opts:["Il entrait. Il voyait. Il réagissait.","Il est entré. Il a vu. Il a réagi.","Il entrait. Il a vu. Il réagissait.","Il est entré. Il voyait. Il réagit."], ans:1,
+    xp:"SÉQUENCE D'ACTIONS PONCTUELLES = passé composé\n→ Actions qui se succèdent et font avancer l'histoire → TOUTES au PC\n→ Il est entré. Il a vu. Il a réagi.\n★ L'imparfait décrit le FOND (ce qui était en cours)\n★ Le PC relate les ÉVÉNEMENTS (ce qui s'est passé)\n/ Serie de acciones terminadas y sucesivas → PRETÉRITO INDEFINIDO (PC)" },
+
+  { topic:"Imparfait vs PC", q:"Complétez : « Je ___ (ne pas savoir) qu'il ___ (déjà partir). »", tr:"No ___ (saber) que él ya ___ (irse).",
+    opts:["ne savais pas … était déjà parti","n'ai pas su … était déjà parti","ne savais pas … est déjà parti","n'ai pas su … est déjà parti"], ans:0,
+    xp:"PLUS-QUE-PARFAIT vs IMPARFAIT :\n→ «ne savais pas» = état mental en cours → IMPARFAIT\n→ «était déjà parti» = action antérieure terminée → PLUS-QUE-PARFAIT\n★ Plus-que-parfait = avoir/être à l'imparfait + PP\n→ il était parti (être imparfait + parti)\n/ «No sabía» (imparfait) · «ya se había ido» (plus-que-parfait)" },
+
+  { topic:"Imparfait vs PC", q:"Complétez : « Hier soir, nous ___ (regarder) un film et nous ___ (s'endormir) avant la fin. »", tr:"Ayer por la noche, nosotros ___ una película y ___ antes del final.",
+    opts:["regardions … nous sommes endormis","avons regardé … nous sommes endormis","regardions … nous endormions","avons regardé … nous endormions"], ans:1,
+    xp:"PASSÉ COMPOSÉ = deux actions terminées hier soir :\n→ regarder un film (terminé) → avons regardé\n→ s'endormir (terminé, pronominal) → nous sommes endormis\n★ s'endormir → auxiliaire ÊTRE, accord avec sujet (nous = masc. pl.)\n/ Dos acciones terminadas la misma noche → PC los dos" },
+
+  // ── INTERROGATION INDIRECTE (8) ──────────────────────────────
+  { topic:"Interrogation indirecte", q:"Transformez : « Où habitez-vous ? » → interrogation indirecte.", tr:"Transforma: «¿Dónde viven?» → interrogación indirecta.",
+    opts:["Je lui demande où est-ce qu'il habite.","Je lui demande où il habite.","Je lui demande où habite-t-il.","Je lui demande où qu'il habite."], ans:1,
+    xp:"INTERROGATION INDIRECTE avec mots interrogatifs (où, quand, comment…) :\n→ Supprimer l'inversion sujet-verbe et l'est-ce que\n→ Ordre : verbe déclaratif + mot interrogatif + SUJET + VERBE\n→ «Où habitez-vous ?» → «Je lui demande où il habite.\"\n/ INTERROGACIÓN INDIRECTA: se elimina la inversión sujeto-verbo\n→ ¿Dónde viven? → Le pregunto dónde viven." },
+
+  { topic:"Interrogation indirecte", q:"Transformez : « Est-ce que tu viens ? » → interrogation indirecte.", tr:"Transforma: «¿Vienes?» (sí/no) → interrogación indirecta.",
+    opts:["Il demande si tu viens.","Il demande est-ce que tu viens.","Il demande que tu viens.","Il demande si tu viens-tu."], ans:0,
+    xp:"INTERROGATION INDIRECTE avec question oui/non :\n→ Remplacer «est-ce que» ou l'inversion par SI\n→ «Est-ce que tu viens ?» → «Il demande si tu viens.\"\n★ SI = «si» pour les questions oui/non en interrogation indirecte\n/ INTERROGACIÓN INDIRECTA sí/no: «Est-ce que» → SI\n→ ¿Vienes? → Pregunta si vienes." },
+
+  { topic:"Interrogation indirecte", q:"Choisissez la phrase correcte en interrogation indirecte.", tr:"Elige la oración correcta en interrogación indirecta.",
+    opts:["Elle veut savoir quand partira-t-il.","Elle veut savoir quand il partira.","Elle veut savoir il partira quand.","Elle veut savoir quand est-ce qu'il partira."], ans:1,
+    xp:"INTERROGATION INDIRECTE : pas d'inversion, pas d'est-ce que\n→ «Quand est-ce qu'il partira ?» → «Elle veut savoir quand il partira.\"\n★ Règles :\n1. Supprimer l'inversion (partira-t-il → il partira)\n2. Supprimer est-ce que\n3. Conserver le mot interrogatif (quand, où, comment…)\n/ En interrogación indirecta: orden normal sujeto + verbo, sin inversión" },
+
+  { topic:"Interrogation indirecte", q:"Comment introduit-on une question oui/non en interrogation indirecte ?", tr:"¿Cómo se introduce una pregunta sí/no en interrogación indirecta?",
+    opts:["avec QUE","avec SI","avec QUI","avec EST-CE QUE"], ans:1,
+    xp:"CONJONCTION POUR QUESTION OUI/NON = SI\n→ «Tu vas au bureau ?» → «Je veux savoir si tu vas au bureau.\"\n→ «Avez-vous votre passeport ?» → «Il demande si vous avez votre passeport.\"\n★ Jamais EST-CE QUE en interrogation indirecte\n/ En español: ¿Preguntas sí/no? → si + sujeto + verbo\n→ Pregunta si tienes tu pasaporte." },
+
+  { topic:"Interrogation indirecte", q:"Transformez : « Qu'est-ce qui s'est passé ? » → avec «Je me demande»", tr:"Transforma: «¿Qué pasó?» → con «Me pregunto»",
+    opts:["Je me demande ce qui s'est passé.","Je me demande qu'est-ce qui s'est passé.","Je me demande qu'il s'est passé.","Je me demande ce que s'est passé."], ans:0,
+    xp:"QU'EST-CE QUI → CE QUI (en interrogation indirecte)\n→ «Qu'est-ce qui» = sujet dans la question directe → CE QUI en indirect\n→ «Qu'est-ce qui se passe ?» → «Je me demande ce qui se passe.\"\n★ CE QUI = sujet (ce qui fait l'action)\n★ CE QUE = objet (ce que + sujet + verbe)\n→ Qu'est-ce que tu fais ? → Je me demande ce que tu fais." },
+
+  { topic:"Interrogation indirecte", q:"Transformez : « Qu'est-ce que vous voulez ? » → interrogation indirecte.", tr:"Transforma: «¿Qué quieren ustedes?» → interrogación indirecta.",
+    opts:["Il demande ce que vous voulez.","Il demande ce qui vous voulez.","Il demande ce que voulez-vous.","Il demande qu'est-ce que vous voulez."], ans:0,
+    xp:"QU'EST-CE QUE → CE QUE (en interrogation indirecte)\n→ CE QUE = objet direct dans la question\n→ «Qu'est-ce que vous voulez ?» → «Il demande ce que vous voulez.\"\n★ Résumé interrogation indirecte :\n→ Oui/non : SI\n→ Mots interrogatifs (où/quand/comment…) : les conserver\n→ Qu'est-ce qui : CE QUI\n→ Qu'est-ce que : CE QUE" },
+
+  { topic:"Interrogation indirecte", q:"Complétez : « Dis-moi ___ tu as fait hier soir. »", tr:"Dime ___ hiciste anoche.",
+    opts:["ce que","ce qui","si que","que"], ans:0,
+    xp:"CE QUE vs CE QUI :\n→ CE QUI = sujet du verbe qui suit (ce qui se passe / ce qui est arrivé)\n→ CE QUE = objet du verbe qui suit (ce que tu fais / ce que tu veux)\n→ «tu as fait» : «tu» est le sujet → CE QUE (objet)\n→ «___ se passe» : ce ___ est le sujet → CE QUI\n/ CE QUE = lo que (objeto) · CE QUI = lo que (sujeto)\n→ Dime lo que hiciste = Dis-moi ce que tu as fait." },
+
+  { topic:"Interrogation indirecte", q:"Concordance des temps : « Quand arrivez-vous ? » (passé, dans une lettre)", tr:"Concordancia de tiempos: «¿Cuándo llegan?» (pasado, en una carta)",
+    opts:["Il a demandé quand nous arriviez.","Il a demandé quand nous arrivions.","Il a demandé quand nous arriverions.","Il a demandé quand nous arrivions."], ans:1,
+    xp:"CONCORDANCE DES TEMPS en interrogation indirecte :\n→ Verbe principal au PASSÉ → temps du verbe subordonné recule :\n→ Présent → Imparfait\n→ Futur → Conditionnel\n→ Passé composé → Plus-que-parfait\n→ «arrivez» (présent) → «arrivions» (imparfait)\n★ Il a demandé quand nous arrivions. (correspond en contexte épistolaire)" },
+
+  // ── GÉRONDIF (7) ──────────────────────────────────────────────
+  { topic:"Gérondif", q:"Comment forme-t-on le gérondif ?", tr:"¿Cómo se forma el gerundio francés (gérondif)?",
+    opts:["EN + radical «vous» présent + -ant","À + infinitif","EN + infinitif","EN + participe passé"], ans:0,
+    xp:"GÉRONDIF = EN + PARTICIPE PRÉSENT\nParticipe présent = radical «nous» au présent + -ANT\n→ parler → nous parlons → parl- + ant = parlant → EN PARLANT\n→ finir → nous finissons → finiss- + ant = finissant → EN FINISSANT\n→ prendre → nous prenons → pren- + ant = prenant → EN PRENANT\n★ IRRÉGULIERS : être → étant · avoir → ayant · savoir → sachant\n/ GERUNDIO francés: EN + participio presente (radical nous + -ant)" },
+
+  { topic:"Gérondif", q:"Complétez : « Il s'est blessé ___ (courir). »", tr:"Se lastimó ___ (correr).",
+    opts:["en courant","en couru","courant","à courir"], ans:0,
+    xp:"GÉRONDIF de COURIR :\n→ nous courons → cour- + ant = courant → EN COURANT\n→ Exprime la simultanéité (action simultanée au verbe principal)\n→ «Il s'est blessé en courant» = mientras corría, se lastimó\n/ EN COURANT = corriendo\n★ Le sujet du gérondif DOIT être le même que le sujet principal." },
+
+  { topic:"Gérondif", q:"Quel sens exprime : « Elle a réussi en travaillant dur. »", tr:"¿Qué sentido expresa: «Ella triunfó trabajando duro»?",
+    opts:["Opposition","Moyen (comment)","Condition","Cause ultérieure"], ans:1,
+    xp:"SENS DU GÉRONDIF :\n1. SIMULTANÉITÉ : Il parle en mangeant. (hablando mientras come)\n2. MOYEN / MANIÈRE : Elle a réussi en travaillant. (cómo lo logró)\n3. CAUSE : En arrivant en retard, il a raté la réunion.\n4. CONDITION : En partant tôt, tu éviterais les embouteillages.\n→ «en travaillant dur» = le MOYEN par lequel elle a réussi\n/ El gérondif expresa simultaneidad, medio, causa o condición." },
+
+  { topic:"Gérondif", q:"Choisissez la forme correcte du gérondif de «savoir».", tr:"Elige la forma correcta del gérondif de «savoir».",
+    opts:["en savant","en sachant","en su","en savoit"], ans:1,
+    xp:"GÉRONDIF IRRÉGULIER — SAVOIR :\n→ Participe présent irrégulier : sachant (pas savant)\n→ Gérondif : EN SACHANT\nAutres irréguliers :\n→ ÊTRE → étant → EN ÉTANT\n→ AVOIR → ayant → EN AYANT\n→ SAVOIR → sachant → EN SACHANT\n/ Irregulares: être → étant · avoir → ayant · savoir → sachant" },
+
+  { topic:"Gérondif", q:"Transformez : « Parce qu'il est arrivé en retard, il a raté la réunion. » → avec gérondif.", tr:"Transforma usando el gérondif (causa): «Porque llegó tarde, perdió la reunión.»",
+    opts:["En arrivant en retard, il a raté la réunion.","Il a raté la réunion en arrivant en retard.","Les deux sont correctes.","Aucune des deux."], ans:2,
+    xp:"GÉRONDIF DE CAUSE : EN + participe présent en début ou fin de phrase\n→ En arrivant en retard, il a raté la réunion. (gérondif en tête)\n→ Il a raté la réunion en arrivant en retard. (gérondif en fin)\nLes deux positions sont correctes.\n★ Sujet identique obligatoire : IL arrive = IL rate\n/ El sujeto del gérondif debe coincidir con el sujeto del verbo principal." },
+
+  { topic:"Gérondif", q:"Complétez : « ___ (lire) beaucoup, on améliore son vocabulaire. »", tr:"___ (leer) mucho, se mejora el vocabulario.",
+    opts:["En lisant","Lisant","À lire","De lire"], ans:0,
+    xp:"GÉRONDIF DE CONDITION ou MOYEN en tête de phrase\n→ LIRE → nous lisons → lis- + ant = lisant → EN LISANT\n→ «En lisant beaucoup, on améliore son vocabulaire.\"\n= Si on lit beaucoup = leyendo mucho\n★ Gérondif en tête → subj. implicite = «on» (sujet général)\n/ EN LISANT = leyendo · gérondif al inicio = expresa condición o medio" },
+
+  { topic:"Gérondif", q:"Choisissez la phrase avec le gérondif bien utilisé.", tr:"Elige la oración con el gérondif bien usado.",
+    opts:["En chantant, la pluie est tombée.","En chantant, elle a oublié ses soucis.","En chantant, les soucis d'elle ont disparu.","En chantant, ses soucis ont disparu."], ans:1,
+    xp:"RÈGLE D'OR DU GÉRONDIF : même sujet que le verbe principal\n→ «En chantant, elle a oublié» : C'est ELLE qui chante → ✓ correct\n→ «En chantant, la pluie est tombée» : la pluie ne chante pas → ✗ incorrect\n★ Si les sujets diffèrent, utiliser une proposition temporelle :\n→ Pendant qu'elle chantait, la pluie est tombée.\n/ El sujeto del gérondif DEBE ser el mismo que el del verbo principal." },
+
+  // ── INDÉFINIS (7) ─────────────────────────────────────────────
+  { topic:"Indéfinis", q:"Quel indéfini signifie «tous sans exception» ?", tr:"¿Qué indefinido significa «todos sin excepción»?",
+    opts:["quelques","certains","chaque","tout/tous"], ans:3,
+    xp:"INDÉFINIS DE TOTALITÉ :\n► TOUT + art. + nom sg = la totalité : tout le monde · tout le temps\n► TOUS LES + nom pl = chaque élément : tous les jours · tous les ans\n► TOUTE + art. + nom fém : toute la journée\n★ CHAQUE (= cada) → suivi d'un nom singulier : chaque matin\n/ TOUS = todos sin excepción\n→ tout le monde = todo el mundo · tous les jours = todos los días" },
+
+  { topic:"Indéfinis", q:"Complétez : « ___ élève a reçu son diplôme. » (= cada uno)", tr:"Completa: «___ alumno recibió su diploma.» (= cada uno)",
+    opts:["Tous","Quelques","Chaque","Certains"], ans:2,
+    xp:"CHAQUE = cada (indéfini distributif) → toujours suivi d'un nom SINGULIER\n→ Chaque élève · Chaque matin · Chaque pays\n★ Ne pas confondre :\n→ CHAQUE (singulier) : chaque étudiant\n→ TOUS LES (pluriel) : tous les étudiants (même sens mais pluriel)\n/ CHAQUE = cada + singular\n→ Chaque élève = Cada alumno" },
+
+  { topic:"Indéfinis", q:"Complétez : « ___ personnes pensent que c'est vrai. » (= une partie, pas toutes)", tr:"Completa: «___ personas piensan que es cierto.» (= algunas)",
+    opts:["Tout","Quelques","Chaque","Aucune"], ans:1,
+    xp:"QUELQUES = algunos/algunas (petite quantité indéfinie)\n→ Toujours suivi d'un nom PLURIEL : quelques jours · quelques amis\n★ Contraste :\n→ QUELQUES (unos pocos) ≠ CERTAINS (ciertos, parte de un grupo)\n→ QUELQUES livre/livres → quelques livres (pluriel obligatoire)\n/ QUELQUES = algunos (cantidad pequeña indefinida)\n→ quelques personnes = algunas personas" },
+
+  { topic:"Indéfinis", q:"Quel indéfini exprime la quantité zéro ?", tr:"¿Qué indefinido expresa cantidad cero?",
+    opts:["quelqu'un","aucun/aucune","personne ne","les deux : b et c"], ans:3,
+    xp:"INDÉFINIS NÉGATIFS (quantité zéro) :\n► AUCUN/AUCUNE + nom : Il n'y a aucun problème.\n► NE… PERSONNE (personnes) : Personne n'est venu.\n► NE… RIEN (choses) : Je n'ai rien vu.\n→ PERSONNE et RIEN peuvent être sujets ou objets\n★ «Personne ne» en tête de phrase = sujet négatif\n/ AUCUN = ningún · PERSONNE = nadie · RIEN = nada" },
+
+  { topic:"Indéfinis", q:"Complétez : « J'ai cherché partout, mais je n'ai trouvé ___. »", tr:"Completa: «Busqué por todas partes, pero no encontré ___» (nada).",
+    opts:["personne","rien","aucune","quelqu'un"], ans:1,
+    xp:"NE… RIEN = nada (choses / objets)\nNE… PERSONNE = nadie (personnes)\n→ «j'ai cherché» une chose (objet) → NE… RIEN\n→ Je n'ai trouvé RIEN → Je n'ai rien trouvé (ordre standard)\n★ RIEN se place entre l'auxiliaire et le PP : je n'ai rien trouvé\n/ RIEN = nada (cosas) · PERSONNE = nadie (personas)" },
+
+  { topic:"Indéfinis", q:"Complétez : « ___ soit absent, le travail doit continuer. » (peu importe qui)", tr:"Completa: «___ esté ausente, el trabajo debe continuar.» (quienquiera)",
+    opts:["Qui que ce","Quoi que","N'importe qui","Quel que soit"], ans:2,
+    xp:"INDÉFINIS DE GÉNÉRALISATION :\n► N'IMPORTE QUI = cualquiera (personne)\n► N'IMPORTE QUOI = cualquier cosa\n► N'IMPORTE QUAND = en cualquier momento\n► N'IMPORTE OÙ = en cualquier lugar\n→ «N'importe qui soit absent» = sea quien sea el ausente\n★ QUI QUE CE SOIT = quienquiera que sea (plus formel)\n/ N'IMPORTE QUI = cualquiera · n'importe quand = en cualquier momento" },
+
+  { topic:"Indéfinis", q:"Choisissez l'indéfini correct : « J'ai rencontré ___ d'intéressant à la conférence. »", tr:"Elige el indefinido correcto: «Conocí a ___ interesante en la conferencia.»",
+    opts:["quelqu'un","quelque chose","n'importe qui","aucun"], ans:0,
+    xp:"QUELQU'UN = alguien (personne indéterminée)\nQUELQUE CHOSE = algo (chose indéterminée)\n→ «j'ai rencontré» = encontré (à una persona) → QUELQU'UN\n★ Avec adjectif : quelqu'un D'intéressant (de + adj)\n★ Quelque chose D'intéressant (de + adj aussi)\n/ QUELQU'UN = alguien · QUELQUE CHOSE = algo\n→ Ambos se construyen con «DE + adjetivo»" },
+
+  // ── MIXTE (8) ─────────────────────────────────────────────────
+  { topic:"Mixte", q:"Quel est le comparatif irrégulier de «mauvais» (adjectif) ?", tr:"¿Cuál es el comparativo irregular de «mauvais» (adjetivo)?",
+    opts:["moins bon","plus mauvais / pire","mieux","le pire seul"], ans:1,
+    xp:"COMPARATIFS IRRÉGULIERS :\n► BON → meilleur (supériorité) / aussi bon (égalité) / moins bon (infériorité)\n► MAUVAIS → pire / plus mauvais (les deux acceptés en supériorité)\n► BIEN (adv) → mieux (supériorité)\n► MAL (adv) → pis / plus mal\n★ JAMAIS «plus mauvais que pire» ou «le plus pire»\n/ MAUVAIS → pire / plus mauvais · BIEN → mieux · BON → meilleur" },
+
+  { topic:"Mixte", q:"Complétez : « C'est ___ (bon) restaurant ___ ville. » (superlatif)", tr:"Completa el superlativo: «Es el ___ restaurante de la ciudad.»",
+    opts:["le meilleur … de la","le mieux … de la","le plus bon … de","le bon … de la"], ans:0,
+    xp:"MEILLEUR = superlatif de BON (adjectif)\n→ C'est le MEILLEUR restaurant de la ville.\n★ BON → meilleur/meilleure/meilleurs/meilleures (accord obligatoire)\n★ NE PAS DIRE «le plus bon» → MEILLEUR\n/ EL MEJOR (adj.) = le meilleur · LA MEJOR = la meilleure\n→ C'est le meilleur restaurant de la ville." },
+
+  { topic:"Mixte", q:"Choisissez la bonne structure : « Je me demande ___ elle est arrivée. »", tr:"Elige la estructura correcta: «Me pregunto ___ llegó.»",
+    opts:["quand est-ce qu'","si quand","quand","comment est-ce que"], ans:2,
+    xp:"INTERROGATION INDIRECTE avec adverbe interrogatif :\n→ Supprimer est-ce que et l'inversion\n→ Conserver le mot interrogatif (quand, où, comment, pourquoi…)\n→ «Quand est-ce qu'elle est arrivée ?» → «Je me demande quand elle est arrivée.\"\n★ Ordre en indirect : moi interrogatif + SUJET + VERBE (pas d'inversion)\n/ Interrogación indirecta: conservar el adverbio interrogativo + orden normal" },
+
+  { topic:"Mixte", q:"Complétez : « Nous ___ (se promener) dans le parc quand il ___ (commencer) à pleuvoir. »", tr:"___ en el parque cuando ___ a llover.",
+    opts:["nous promenions … a commencé","nous sommes promenés … a commencé","nous promenions … commençait","nous sommes promenés … commençait"], ans:0,
+    xp:"IMPARFAIT (action en cours) + PC (action ponctuelle) :\n→ «se promener» = en cours (arrière-plan) → IMPARFAIT : nous nous promenions\n→ «il a commencé à pleuvoir» = événement soudain → PC : a commencé\n★ QUAND + imparfait … PC = schéma narratif classique\n/ Imperfecto (acción en progreso) + Pretérito (acción súbita)" },
+
+  { topic:"Mixte", q:"Transformez : « Prends ce document. » → à l'impératif négatif avec pronom.", tr:"Transforma a imperativo negativo con pronombre: «No tomes ese documento.»",
+    opts:["Ne le prends pas.","Ne prends-le pas.","N'en prends pas.","Ne te prends pas."], ans:0,
+    xp:"IMPÉRATIF NÉGATIF + PRONOM :\n→ NE + pronom COD + verbe + PAS\n→ «ce document» (objet direct masc. sing.) → LE\n→ Ne LE prends pas. (pronom AVANT le verbe, entre ne et verbe)\n★ Contraste affirmatif : Prends-le ! (pronom après, avec trait d'union)\n/ IMPERATIVO NEGATIVO: no + pronombre + verbo → no lo tomes" },
+
+  { topic:"Mixte", q:"Choisissez la phrase avec le pronom possessif correct.", tr:"Elige la oración con el pronombre posesivo correcto.",
+    opts:["Mon portable est mort, je peux utiliser le vôtre ?","Mon portable est mort, je peux utiliser le votre ?","Mon portable est mort, je peux utiliser les vôtre ?","Mon portable est mort, je peux utiliser le leur ?"], ans:0,
+    xp:"PRONOM POSSESSIF 2e personne pluriel/formel :\n→ «votre portable» (masc. sg) → LE VÔTRE\n★ ACCENT CIRCONFLEXE obligatoire : vôtre ≠ votre (adjectif)\n★ Masculin singulier → LE VÔTRE (pas les vôtres, pas le votre)\n/ EL SUYO (de usted) = LE VÔTRE\n→ ¿Puedo usar el suyo? = Je peux utiliser le vôtre ?" },
+
+  { topic:"Mixte", q:"Complétez : « J'ai deux billets. Tu en ___ ? » (= en veux-tu un ou deux ?)", tr:"Completa: «Tengo dos boletos. ¿___ (quieres)?»",
+    opts:["en veux","y veux","veux en","veux-en"], ans:0,
+    xp:"PRONOM EN remplace DE + nom (quantité) :\n→ «Tu en veux ?» = ¿Quieres? (de esos boletos)\n→ EN se place AVANT le verbe conjugué\n→ «J'en veux deux.» = Quiero dos (de esos).\n★ EN répond à la question «combien de» + nom partitif\n/ EN reemplaza un nombre partitivo (du/de la/des + sustantivo)\n→ Tu en veux = ¿Quieres (de eso)?" },
+
+  { topic:"Mixte", q:"Choisissez la phrase au conditionnel passé correcte.", tr:"Elige la oración correcta en condicional pasado.",
+    opts:["Nous aurions dû partir plus tôt.","Nous aurait dû partir plus tôt.","Nous aurions du partir plus tôt.","Nous aurons dû partir plus tôt."], ans:0,
+    xp:"CONDITIONNEL PASSÉ = avoir/être au CONDITIONNEL + PARTICIPE PASSÉ\n→ AVOIR cond. : j'aurais · tu aurais · il aurait · nous aurions · vous auriez · ils auraient\n→ «nous aurions dû» (devoir → dû, accent obligatoire)\n★ Exprime un regret ou reproche : Nous aurions dû = Deberíamos haber\n/ CONDICIONAL PASADO: haber en condicional + participio pasado\n→ Deberíamos haber salido antes = Nous aurions dû partir plus tôt." }
+
+];
+
+/* ── LOGIQUE ── */
+let session = [], idx = 0, score = 0, answered = false;
+
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+function startSession() {
+  session = shuffle(BANK).slice(0, 10);
+  idx = 0; score = 0; answered = false;
+  document.getElementById('score-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display  = 'flex';
+  document.getElementById('quiz-screen').style.flexDirection = 'column';
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = session[idx];
+  answered = false;
+  document.getElementById('prog-text').textContent  = `Question ${idx + 1} / 10`;
+  document.getElementById('score-live').textContent = `Score : ${score}`;
+  document.getElementById('prog-fill').style.width  = `${(idx / 10) * 100}%`;
+  document.getElementById('topic-tag').textContent  = q.topic;
+  document.getElementById('q-text').textContent     = q.q;
+  document.getElementById('q-tr').textContent       = q.tr;
+
+  const opts = shuffle(q.opts.map((t, i) => ({ t, ok: i === q.ans })));
+  const cont = document.getElementById('options');
+  cont.innerHTML = '';
+  opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className       = 'opt-btn';
+    btn.dataset.correct = o.ok;
+    btn.innerHTML       = `<span class="key-hint">${i + 1}</span>${o.t}`;
+    btn.addEventListener('click', () => handleAnswer(btn, q));
+    cont.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none'; fb.className = 'feedback';
+  document.getElementById('btn-next').style.display = 'none';
+}
+
+function handleAnswer(sel, q) {
+  if (answered) return;
+  answered = true;
+  const ok = sel.dataset.correct === 'true';
+  if (ok) score++;
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === 'true') b.classList.add('correct');
+    else if (b === sel && !ok)        b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  fb.className = 'feedback ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('fb-head').textContent = ok
+    ? '✓ Correct !'
+    : `✗ Incorrect — La bonne réponse est : ${q.opts[q.ans]}`;
+  document.getElementById('fb-body').textContent = q.xp;
+  document.getElementById('score-live').textContent = `Score : ${score}`;
+  const nb = document.getElementById('btn-next');
+  nb.style.display = 'block';
+  nb.textContent   = idx < 9 ? 'Question suivante →' : 'Voir le résultat →';
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx < 10) showQuestion();
+  else showScore();
+}
+
+function showScore() {
+  document.getElementById('quiz-screen').style.display  = 'none';
+  document.getElementById('score-screen').style.display = 'flex';
+  document.getElementById('sc-num').textContent = score;
+  document.getElementById('sc-pct').textContent = `${score * 10} %`;
+  const msgs = [
+    [10, '🏆 Parfait ! Félicitations !'],
+    [8,  '⭐ Excellent ! Bravo !'],
+    [6,  '👍 Bien ! Continuez à réviser.'],
+    [4,  '📚 Pas mal. Révisez les points difficiles.'],
+    [0,  '💪 Continuez ! La pratique paie toujours.']
+  ];
+  document.getElementById('sc-msg').textContent =
+    (msgs.find(([min]) => score >= min) || msgs[msgs.length - 1])[1];
+}
+
+function goToCover() {
+  document.getElementById('cover').classList.remove('hidden');
+}
+
+function restart()  { switchTab('quiz'); startSession(); }
+
+function switchTab(tab) {
+  ['quiz','grammar'].forEach(t => {
+    document.getElementById('pane-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+function commencer() {
+  document.getElementById('cover').classList.add('hidden');
+  startSession();
+}
+
+document.addEventListener('keydown', e => {
+  const key = e.key;
+  if (['1','2','3','4'].includes(key)) {
+    if (answered) return;
+    const btns = document.querySelectorAll('.opt-btn:not(:disabled)');
+    const i = parseInt(key) - 1;
+    if (btns[i]) btns[i].click();
+  }
+  if ((key === 'Enter' || key === ' ') && answered) {
+    e.preventDefault();
+    const nb = document.getElementById('btn-next');
+    if (nb.style.display !== 'none') nb.click();
+  }
+});
+</script>
+</body>
+</html>
